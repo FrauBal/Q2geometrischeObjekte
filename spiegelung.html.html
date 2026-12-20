@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spiegelung eines Dreiecks an der x₁x₃-Ebene</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.getElementById('loesung'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+<style>
+  :root{--bg:#f7f6f2;--card:#fff;--ink:#1d1d1f;--mut:#6b6b70;--line:#e2e0da;--orig:#2563eb;--img:#dc2626;--body:#7c3aed;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+  header{padding:18px 22px 6px}
+  h1{font-size:1.25rem;margin:0 0 4px}
+  header p{margin:0;color:var(--mut);font-size:.92rem}
+  .wrap{display:grid;grid-template-columns:1fr 320px;gap:16px;padding:12px 22px 22px}
+  @media(max-width:860px){.wrap{grid-template-columns:1fr}}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:14px;position:relative;overflow:hidden;min-height:440px}
+  canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+  canvas:active{cursor:grabbing}
+  .hint{position:absolute;left:12px;bottom:10px;font-size:.78rem;color:var(--mut);background:rgba(255,255,255,.85);padding:4px 8px;border-radius:6px}
+  .panel{display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .card h2{font-size:.95rem;margin:0 0 10px}
+  .big{width:100%;padding:12px;border:none;border-radius:10px;font-size:1rem;font-weight:600;cursor:pointer;background:var(--img);color:#fff;transition:background .2s}
+  .big.off{background:#e5e7eb;color:var(--ink)}
+  label.row{display:flex;align-items:center;gap:8px;font-size:.9rem;margin:7px 0;cursor:pointer}
+  label.row input{width:17px;height:17px;accent-color:var(--body)}
+  label.row.dis{opacity:.4;pointer-events:none}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  td{padding:3px 4px}
+  .o{color:var(--orig);font-weight:600}.i{color:var(--img);font-weight:600}
+  .calc{font-size:.88rem;line-height:1.55}
+  .calc b{color:var(--body)}
+  .task{margin:6px 22px 4px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--orig);border-radius:14px;padding:14px 18px}
+  .task .tl{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--orig);margin-bottom:6px}
+  .task h2{font-size:1rem;margin:0 0 8px;line-height:1.4}
+  .task p{margin:0;line-height:1.6;font-size:.95rem}
+  .result{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;border:none}
+  .result .rl{font-size:.85rem;opacity:.85}
+  .result .rv{font-size:1.7rem;font-weight:700;margin:2px 0 6px}
+  .result a{color:#fff;font-size:.85rem;opacity:.9}
+  .sol{max-width:900px;margin:8px auto 40px;padding:0 22px}
+  .solh{font-size:1.2rem;margin:10px 0 14px}
+  .step{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+  .num{flex:0 0 34px;height:34px;border-radius:50%;background:#ede9fe;color:var(--body);font-weight:700;display:flex;align-items:center;justify-content:center}
+  .sc{flex:1;min-width:0;overflow-x:auto}
+  .sc h3{margin:5px 0 8px;font-size:1.02rem}
+  .sc p{margin:6px 0;line-height:1.55;font-size:.95rem}
+  .pts{display:flex;flex-direction:column;gap:6px;background:#faf9f6;border-radius:10px;padding:10px 14px}
+  .note{color:var(--mut);font-size:.88rem!important;border-left:3px solid #ddd6fe;padding-left:10px}
+  .final{border:2px solid #c4b5fd}
+  .final .num{background:var(--body);color:#fff}
+  .answer{background:#f5f3ff;border-radius:10px;padding:12px 14px;font-size:1rem;margin-top:4px}
+  .answer b{color:var(--body)}
+  .katex-display{margin:.7em 0}
+  button.sm{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:.82rem;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>Spiegelung des Dreiecks ABC an der x₁x₃-Ebene</h1>
+</header>
+<div class="task">
+  <div class="tl">Aufgabenstellung</div>
+  <h2>Beispielaufgabe 2: Durch die Spiegelung eines Dreiecks an einer Koordinatenebene entsteht ein Körper, dessen Volumen ermittelt werden soll</h2>
+  <p>Das abgebildete Dreieck ABC mit den Punkten A(3|5|2), B(−1|5|2) und C(3|5|5) soll an der x₁x₃-Ebene gespiegelt werden. Die Punkte werden mit ihren jeweiligen Bildpunkten verbunden. Von dem entstehenden Körper soll das Volumen ermittelt werden.</p>
+</div>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="hint">Ziehen zum Drehen · Mausrad / Pinch zum Zoomen</div>
+  </div>
+  <div class="panel">
+    <div class="card">
+      <button class="big off" id="btn">Spiegelung einschalten</button>
+      <label class="row"><input type="checkbox" id="cbPlane" checked> x₁x₃-Ebene anzeigen</label>
+      <label class="row dis" id="lbLines"><input type="checkbox" id="cbLines" checked> Punkte mit Bildpunkten verbinden</label>
+      <label class="row dis" id="lbBody"><input type="checkbox" id="cbBody"> Körper (Prisma) einfärben</label>
+      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+        <button class="sm" id="vDef">Standardansicht</button>
+        <button class="sm" id="vFront">Blick entlang x₁</button>
+        <button class="sm" id="vTop">Draufsicht</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Koordinaten</h2>
+      <table>
+        <tr><td class="o">A(3|5|2)</td><td>→</td><td class="i">A′(3|−5|2)</td></tr>
+        <tr><td class="o">B(−1|5|2)</td><td>→</td><td class="i">B′(−1|−5|2)</td></tr>
+        <tr><td class="o">C(3|5|5)</td><td>→</td><td class="i">C′(3|−5|5)</td></tr>
+      </table>
+    </div>
+    <div class="card result" id="calc" style="display:none">
+      <div class="rl">Volumen des Körpers</div>
+      <div class="rv">V = 60 VE</div>
+      <a href="#loesung">Rechnung ansehen ↓</a>
+    </div>
+  </div>
+</div>
+
+<section class="sol" id="loesung">
+  <h2 class="solh">Lösung Schritt für Schritt</h2>
+
+  <div class="step">
+    <div class="num">1</div>
+    <div class="sc">
+      <h3>Bildpunkte bestimmen</h3>
+      <p>Bei der Spiegelung an der x₁x₃-Ebene bleiben x₁ und x₃ gleich, nur das Vorzeichen von x₂ ändert sich:</p>
+      $$P(p_1\,|\,p_2\,|\,p_3)\;\longmapsto\;P'(p_1\,|\,{-p_2}\,|\,p_3)$$
+      <div class="pts">
+        <div>\(A(3\,|\,5\,|\,2)\;\to\;\color{#dc2626}{A'(3\,|\,{-5}\,|\,2)}\)</div>
+        <div>\(B({-1}\,|\,5\,|\,2)\;\to\;\color{#dc2626}{B'({-1}\,|\,{-5}\,|\,2)}\)</div>
+        <div>\(C(3\,|\,5\,|\,5)\;\to\;\color{#dc2626}{C'(3\,|\,{-5}\,|\,5)}\)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">2</div>
+    <div class="sc">
+      <h3>Art des Körpers erkennen</h3>
+      <p>Alle drei Verbindungsvektoren sind gleich:</p>
+      $$\overrightarrow{AA'}=\overrightarrow{BB'}=\overrightarrow{CC'}=\begin{pmatrix}0\\-10\\0\end{pmatrix}$$
+      <p>Sie stehen senkrecht auf der Ebene des Dreiecks ABC, denn dort gilt überall \(x_2=5\). Der Körper ist also ein <b>gerades Prisma</b> mit der Grundfläche ABC.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">3</div>
+    <div class="sc">
+      <h3>Grundfläche G berechnen</h3>
+      $$\overrightarrow{AB}=\begin{pmatrix}-1-3\\5-5\\2-2\end{pmatrix}=\begin{pmatrix}-4\\0\\0\end{pmatrix},\qquad
+        \overrightarrow{AC}=\begin{pmatrix}3-3\\5-5\\5-2\end{pmatrix}=\begin{pmatrix}0\\0\\3\end{pmatrix}$$
+      <p>Rechter Winkel bei A prüfen:</p>
+      $$\overrightarrow{AB}\cdot\overrightarrow{AC}=(-4)\cdot 0+0\cdot 0+0\cdot 3=0\quad\Rightarrow\quad \overrightarrow{AB}\perp\overrightarrow{AC}$$
+      <p>Längen der Katheten:</p>
+      $$\left|\overrightarrow{AB}\right|=\sqrt{(-4)^2+0^2+0^2}=4,\qquad \left|\overrightarrow{AC}\right|=\sqrt{0^2+0^2+3^2}=3$$
+      $$G=\tfrac12\cdot\left|\overrightarrow{AB}\right|\cdot\left|\overrightarrow{AC}\right|=\tfrac12\cdot 4\cdot 3=6\ \text{FE}$$
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">4</div>
+    <div class="sc">
+      <h3>Höhe h berechnen</h3>
+      $$h=\left|\overrightarrow{AA'}\right|=\sqrt{0^2+(-10)^2+0^2}=10\ \text{LE}$$
+      <p class="note">Anschaulich: Das Dreieck liegt im Abstand 5 von der Spiegelebene, das Bild ebenfalls. Also ist \(h=2\cdot 5=10\).</p>
+    </div>
+  </div>
+
+  <div class="step final">
+    <div class="num">5</div>
+    <div class="sc">
+      <h3>Volumen berechnen</h3>
+      $$V=G\cdot h=6\cdot 10=60$$
+      <div class="answer">Der Körper hat ein Volumen von <b>60 Volumeneinheiten</b>.</div>
+    </div>
+  </div>
+</section>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
+const P={A:[3,5,2],B:[-1,5,2],C:[3,5,5]};
+const mir=p=>[p[0],-p[1],p[2]];
+let az=0.42,el=0.38,zoom=1,t=0,target=0,on=false;
+const DEF={az:0.42,el:0.38};
+let W=0,H=0,dpr=1;
+function resize(){dpr=window.devicePixelRatio||1;W=stage.clientWidth;H=Math.max(440,stage.clientHeight);cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';draw();}
+window.addEventListener('resize',resize);
+
+function basis(){const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
+  return{d:[ce*ca,ce*sa,se],r:[-sa,ca,0],u:[-se*ca,-se*sa,ce]};}
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function proj(p,B){const s=Math.min(W,H)/17*zoom;const c=[1,0,2.5];const q=[p[0]-c[0],p[1]-c[1],p[2]-c[2]];
+  return{x:W/2+dot(q,B.r)*s,y:H/2-dot(q,B.u)*s,z:dot(q,B.d)};}
+
+function line(B,a,b,col,w,dash){const p=proj(a,B),q=proj(b,B);ctx.beginPath();ctx.setLineDash(dash||[]);ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke();ctx.setLineDash([]);}
+function arrow(B,a,b,col,lab){line(B,a,b,col,1.6);const p=proj(a,B),q=proj(b,B);const ang=Math.atan2(q.y-p.y,q.x-p.x);
+  ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(q.x-10*Math.cos(ang-0.35),q.y-10*Math.sin(ang-0.35));ctx.lineTo(q.x-10*Math.cos(ang+0.35),q.y-10*Math.sin(ang+0.35));ctx.closePath();ctx.fillStyle=col;ctx.fill();
+  ctx.font='600 15px system-ui';ctx.fillText(lab,q.x+8*Math.cos(ang)+4,q.y+8*Math.sin(ang)+5);}
+function poly(B,pts,fill,stroke,w){const pp=pts.map(p=>proj(p,B));ctx.beginPath();pp.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w||2;ctx.stroke();}}
+function point(B,p,col,lab){const q=proj(p,B);ctx.beginPath();ctx.arc(q.x,q.y,4.5,0,7);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.font='600 14px system-ui';ctx.fillStyle=col;ctx.fillText(lab,q.x+7,q.y-7);}
+function rgba(hex,a){const n=parseInt(hex.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`;}
+
+function draw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const B=basis();
+  const showPlane=cbPlane.checked;
+  // grid in x1x2-plane (light)
+  for(let i=-6;i<=6;i++){line(B,[i,-7,0],[i,7,0],'#eeece6',1);line(B,[-6,i,0],[6,i,0],'#eeece6',1);}
+  // plane x2=0
+  const planeQ=[[-6,0,-1],[6,0,-1],[6,0,7],[-6,0,7]];
+  const ePos=dot([0,1,0],B.d); // >0: viewer on +x2 side
+  // collect items for painter sort
+  const items=[];
+  const img=[P.A,P.B,P.C].map(p=>[p[0],p[1]-10*t,p[2]]);
+  const orig=[P.A,P.B,P.C];
+  // side faces of prism
+  if(on&&cbBody.checked&&t>0.01){
+    const faces=[[0,1],[1,2],[2,0]];
+    faces.forEach(([i,j])=>{const q=[orig[i],orig[j],img[j],img[i]];
+      const z=q.reduce((s,p)=>s+proj(p,B).z,0)/4;items.push({z,f:()=>poly(B,q,rgba('#7c3aed',0.18),rgba('#7c3aed',0.5),1)});});
+  }
+  if(showPlane){items.push({z:proj([0,0,3],B).z,f:()=>{poly(B,planeQ,'rgba(16,185,129,0.12)','rgba(16,185,129,0.55)',1.2);
+    const lp=proj([5.6,0,6.6],B);ctx.font='600 13px system-ui';ctx.fillStyle='rgba(5,150,105,.9)';ctx.fillText('x₁x₃-Ebene',lp.x-70,lp.y);}});}
+  // original triangle
+  items.push({z:orig.reduce((s,p)=>s+proj(p,B).z,0)/3,f:()=>poly(B,orig,rgba('#2563eb',0.22),'#2563eb',2.2)});
+  if(t>0.01){
+    items.push({z:img.reduce((s,p)=>s+proj(p,B).z,0)/3,f:()=>poly(B,img,rgba('#dc2626',0.22),'#dc2626',2.2)});
+    if(cbLines.checked) orig.forEach((p,i)=>{const m=[(p[0]+img[i][0])/2,(p[1]+img[i][1])/2,(p[2]+img[i][2])/2];
+      items.push({z:proj(m,B).z,f:()=>line(B,p,img[i],'#7c3aed',1.6,[6,4])});});
+  }
+  items.sort((a,b)=>a.z-b.z).forEach(it=>it.f());
+  // axes on top
+  arrow(B,[-2,0,0],[7,0,0],'#333','x₁');
+  arrow(B,[0,-7.5,0],[0,7.5,0],'#333','x₂');
+  arrow(B,[0,0,-1],[0,0,7.5],'#333','x₃');
+  ctx.font='11px system-ui';ctx.fillStyle='#888';
+  for(let k=-6;k<=6;k+=2){if(!k)continue;const q=proj([0,k,0],B);ctx.fillText(k,q.x-4,q.y+14);}
+  for(let k=2;k<=6;k+=2){let q=proj([k,0,0],B);ctx.fillText(k,q.x-4,q.y+14);q=proj([0,0,k],B);ctx.fillText(k,q.x-14,q.y+4);}
+  point(B,P.A,'#2563eb','A');point(B,P.B,'#2563eb','B');point(B,P.C,'#2563eb','C');
+  if(t>0.01){const lab=t>0.99?'′':'';point(B,img[0],'#dc2626','A'+lab);point(B,img[1],'#dc2626','B'+lab);point(B,img[2],'#dc2626','C'+lab);}
+}
+
+function anim(){const d=target-t;if(Math.abs(d)<0.002){t=target;draw();return;}t+=d*0.12;draw();requestAnimationFrame(anim);}
+const btn=document.getElementById('btn'),cbPlane=document.getElementById('cbPlane'),cbLines=document.getElementById('cbLines'),cbBody=document.getElementById('cbBody');
+btn.onclick=()=>{on=!on;target=on?1:0;btn.textContent=on?'Spiegelung ausschalten':'Spiegelung einschalten';btn.classList.toggle('off',!on);
+  document.getElementById('lbLines').classList.toggle('dis',!on);document.getElementById('lbBody').classList.toggle('dis',!on);
+  document.getElementById('calc').style.display=on?'block':'none';anim();};
+[cbPlane,cbLines,cbBody].forEach(c=>c.onchange=draw);
+function setView(a,e){const a0=az,e0=el;let k=0;(function st(){k+=0.08;const s=Math.min(1,k);az=a0+(a-a0)*s;el=e0+(e-e0)*s;draw();if(s<1)requestAnimationFrame(st);})();}
+document.getElementById('vDef').onclick=()=>setView(DEF.az,DEF.el);
+document.getElementById('vFront').onclick=()=>setView(0,0.02);
+document.getElementById('vTop').onclick=()=>setView(0.0001,1.5);
+
+let drag=null,pinch=null;const pts=new Map();
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag=[e.clientX,e.clientY];});
+cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2){const [a,b]=[...pts.values()];const dd=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom=Math.max(.4,Math.min(3,zoom*dd/pinch));pinch=dd;draw();return;}
+  if(!drag)return;az-=(e.clientX-drag[0])*0.008;el=Math.max(-1.5,Math.min(1.5,el+(e.clientY-drag[1])*0.008));drag=[e.clientX,e.clientY];draw();});
+const up=e=>{pts.delete(e.pointerId);pinch=null;drag=pts.size?[...pts.values()][0]:null;};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*(e.deltaY<0?1.1:0.9)));draw();},{passive:false});
+resize();
+</script>
+</body>
+</html>

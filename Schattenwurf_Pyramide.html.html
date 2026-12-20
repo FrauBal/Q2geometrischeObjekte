@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schattenwurf einer Pyramide</title>
+<meta name="claude:search" content="Interaktive Mathe-Anwendung zur analytischen Geometrie: Eine Pyramide wirft im Sonnenlicht einen Schatten auf die x1x2-Ebene. Man dreht die 3D-Ansicht und sieht dazu die Rechnung mit Geradengleichung, Schnitt mit der Ebene und Schattenpunkt. Ähnlich einer GeoGebra-Anwendung aus dem Schulbuch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14161c);--ink:light-dark(#15181f,#eef0f4);--mute:light-dark(#5b6170,#a3a9b8);--line:light-dark(#e3e5ea,#2b2f3a);--panel:light-dark(#fff7e6,#1d2029);--py:#f29d16;--pyd:#b96a00;--sun:#f7c600;--ray:#f0a400;--sh:light-dark(#6d7280,#9aa0ad);--acc:#0b4f8a;--accb:light-dark(#0b4f8a,#7fb4ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.08;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:26px 0 14px}
+header h1{font-size:clamp(32px,5vw,48px);font-weight:700}
+header p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.task{margin-top:14px;background:var(--panel);border-left:5px solid var(--py);border-radius:12px;padding:14px 18px;max-width:880px}
+.task p{color:var(--ink);margin:4px 0 0}
+.task b{font-size:18px}
+</style>
+<header class="wrap">
+  <h1>Schattenwurf einer Pyramide</h1>
+  <div class="task"><b>Aufgabe</b>
+    <p>Die Abbildung zeigt modellhaft einen Schattenwurf einer Pyramide. Dabei verlaufen die Sonnenstrahlen annähernd parallel. Entwickeln Sie ein Verfahren, wie man den Schattenpunkt der Spitze der Pyramide mithilfe von Vektoren bestimmen kann.</p>
+    <p>Die Sonnenstrahlen verlaufen in der betrachteten Situation in Richtung <span class="vec" style="font-size:15px"><span>−3</span><span>3</span><span>−2</span></span>.</p>
+  </div>
+  <p>Drehe die Szene, überlege selbst – und blende dann die Lösungsidee ein.</p>
+</header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:880px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+canvas{display:block;width:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none}
+.badge{position:absolute;right:12px;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
+.badge[hidden],.calc[hidden],label[hidden],form[hidden],div[hidden]{display:none!important}
+.badge b{color:var(--pyd)}
+.panel{background:var(--panel);border-radius:14px;padding:18px}
+.panel h2{font-size:19px;margin:0 0 8px}
+.panel section+section{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:2.4em minmax(0,1fr) 4.6em;gap:10px;align-items:center;min-height:44px}
+.row label{font-weight:600}
+input[type=range]{width:100%;accent-color:var(--py);height:32px}
+input[type=number]{width:100%;font-size:16px;padding:8px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:right}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accb);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.btns button.on{background:var(--py);border-color:var(--py);color:#1a1200}
+.pts{border-collapse:collapse;font-size:16px}.pts td{padding:2px 0}.pts td:first-child{font-weight:700;padding-right:6px}
+.checks label{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
+.checks input{width:20px;height:20px;accent-color:var(--py)}
+</style>
+<div class="wrap main">
+  <div class="stage">
+    <canvas id="cv" aria-label="3D-Ansicht der Pyramide mit Schatten"></canvas>
+    <div class="badge" id="badge"></div>
+    <div class="hint">Ziehen: drehen · Mausrad / zwei Finger: zoomen</div>
+  </div>
+  <aside class="panel">
+    <section>
+      <h2>Gegeben</h2>
+      <p style="margin:0 0 8px">Sonnenstrahlen in Richtung</p>
+      <div class="math"><span class="ar">v</span><sub style="font-size:.6em;margin-left:-4px">Sonne</sub> = <span class="vec"><span>−3</span><span>3</span><span>−2</span></span></div>
+    </section>
+    <section>
+      <h2>Pyramide</h2>
+      <p style="margin:0 0 6px;color:var(--mute);font-size:15px">Quadratische Grundfläche ABCD, Spitze S</p>
+      <table class="pts"><tr><td>A</td><td>(1 | −1 | 0)</td></tr><tr><td>B</td><td>(1 | 1 | 0)</td></tr><tr><td>C</td><td>(−1 | 1 | 0)</td></tr><tr><td>D</td><td>(−1 | −1 | 0)</td></tr><tr><td>S</td><td>(0 | 0 | 4)</td></tr></table>
+    </section>
+    <section>
+      <div class="btns" style="margin-top:0"><button id="sol" type="button">Lösungsidee anzeigen</button></div>
+      <form id="pwBox" hidden style="margin-top:10px">
+        <label for="pw" style="font-weight:600">Passwort</label>
+        <div class="btns" style="margin-top:4px;flex-wrap:nowrap"><input type="password" id="pw" autocomplete="off" style="flex:1;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px"><button type="submit">OK</button></div>
+        <p id="pwMsg" style="margin:6px 0 0;font-size:14px;color:#b42318" aria-live="polite"></p>
+      </form>
+    </section>
+    <section class="checks">
+      <h2>Anzeige</h2>
+      <label id="rayLab" hidden><input type="checkbox" id="showRay" checked> Lichtstrahl durch die Spitze</label>
+      <label><input type="checkbox" id="showLabels" checked> Punkte beschriften</label>
+      <div class="btns"><button id="view" type="button">Ansicht zurücksetzen</button></div>
+      <div class="btns" id="allBox" hidden><button id="all" type="button">Strahlen durch alle Punkte anzeigen</button></div>
+    </section>
+  </aside>
+</div>
+
+<style>
+.calc{margin-top:36px;padding:34px 0 50px;background:var(--panel)}
+.calc h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:6px}
+.calc .lead{color:var(--mute);margin:0 0 22px;max-width:70ch}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+.step{background:var(--bg);border-radius:14px;padding:18px;border:1px solid var(--line)}
+.step h3{margin:0 0 4px;font-size:17px}
+.step .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--py);color:#1a1200;font-weight:700;margin-right:8px;font-size:15px}
+.step p{margin:4px 0 10px;color:var(--mute);font-size:15px}
+.math{font-size:18px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;row-gap:10px}
+.vec{display:inline-flex;flex-direction:column;align-items:center;padding:2px .55em;position:relative;vertical-align:middle;line-height:1.35}
+.vec::before,.vec::after{content:"";position:absolute;top:0;bottom:0;width:.4em;border:1.6px solid currentColor}
+.vec::before{left:0;border-right:0;border-radius:.6em 0 0 .6em}
+.vec::after{right:0;border-left:0;border-radius:0 .6em .6em 0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.82em;text-align:center;line-height:1.1}
+.fr i{font-style:normal;padding:0 2px}.fr i:first-child{border-bottom:1px solid currentColor}
+.ar{display:inline-block;position:relative;padding-top:.35em;line-height:1}.ar::after{content:'→';position:absolute;left:50%;top:-.25em;transform:translateX(-50%) scaleX(.9);font-size:.75em}
+.hr{background:rgba(242,157,22,.28);border-radius:5px;padding:0 5px}
+.cap{position:relative;display:inline-block}.cap small{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:var(--mute)}
+.hl{color:var(--pyd);font-weight:700}
+.warn{background:#fde2e2;color:#7a1010;border-radius:10px;padding:12px 14px;margin-bottom:16px}
+.rule{margin-top:22px;background:var(--bg);border-left:4px solid var(--py);border-radius:10px;padding:16px 18px}
+.rule h3{margin:0 0 6px;font-size:18px}
+.rule ol{margin:6px 0 0;padding-left:1.3em}
+</style>
+<section class="calc" id="calc" hidden>
+  <div class="wrap">
+    <h2>Das Verfahren: Schattenpunkt der Spitze</h2>
+    <p class="lead">Der Schattenpunkt S′ ist der Punkt, an dem der Sonnenstrahl durch die Spitze S auf den Boden (die x<sub>1</sub>x<sub>2</sub>-Ebene) trifft.</p>
+    <div id="warn"></div>
+    <div class="steps" id="steps"></div>
+    <div class="rule">
+      <h3>Allgemein für jeden Punkt P</h3>
+      <ol>
+        <li>Lichtstrahl als Gerade: g: <span class="ar">x</span> = <span class="ar">OP</span> + t · <span class="ar">v</span></li>
+        <li>Der Schattenpunkt liegt auf dem Boden, seine dritte Koordinate ist also x<sub>3</sub> = 0:
+          <div class="math" style="margin:10px 0"><span class="vec"><span>x<sub>1</sub></span><span>x<sub>2</sub></span><span class="hr">0</span></span> = <span class="vec"><span>p<sub>1</sub></span><span>p<sub>2</sub></span><span class="hr">p<sub>3</sub></span></span> + t · <span class="vec"><span>v<sub>1</sub></span><span>v<sub>2</sub></span><span class="hr">v<sub>3</sub></span></span></div>
+          Aus der markierten Zeile <span class="hr">p<sub>3</sub> + t · v<sub>3</sub> = 0</span> berechnet man t.</li>
+        <li>t in g einsetzen ergibt den Schattenpunkt P′. Ecken, die schon am Boden liegen (p<sub>3</sub> = 0), sind ihr eigener Schattenpunkt.</li>
+        <li>Die Schattenfläche ist das Vieleck aus den Grundecken und S′.</li>
+      </ol>
+    </div>
+    <div class="btns" style="margin-top:22px"><button id="all2" type="button">Strahlen durch alle Punkte anzeigen</button></div>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEF={v1:-3,v2:3,v3:-2,s1:0,s2:0,s3:4,a:1};
+const val=id=>{if(!$(id))return DEF[id];const x=parseFloat(String($(id).value).replace(',','.'));return isFinite(x)?x:DEF[id]};
+// ---------- Format ----------
+function fmt(x){
+  if(Math.abs(x)<1e-9) return '0';
+  const s=x<0?'−':'',ax=Math.abs(x);
+  for(let d=1;d<=24;d++){const n=Math.round(ax*d);if(Math.abs(ax*d-n)<1e-7){return d===1?s+n:`${s}<span class="fr"><i>${n}</i><i>${d}</i></span>`}}
+  return s+ax.toFixed(2).replace('.',',');
+}
+const fmtT=x=>{if(Math.abs(x)<1e-9)return'0';const s=x<0?'−':'';const ax=Math.abs(x);for(let d=1;d<=24;d++){const n=Math.round(ax*d);if(Math.abs(ax*d-n)<1e-7)return s+(d===1?n:n+'/'+d)}return s+ax.toFixed(2).replace('.',',')};
+const par=x=>x<0?`(${fmt(x)})`:fmt(x);
+const vec=(a,h)=>`<span class="vec">${a.map((x,i)=>`<span${i===h?' class="hr"':''}>${typeof x==='number'?fmt(x):x}</span>`).join('')}</span>`;
+const pt=(n,p)=>`${n}(${p.map(fmtT).join(' | ')})`;
+
+// ---------- 3D ----------
+const cv=$('cv'),ctx=cv.getContext('2d');
+const V0=[0,-7,7.5];let allR=false,sol=false,prog=0,praf=0,az=-32*Math.PI/180,el=18*Math.PI/180,zoom=1,W=0,H=0,k=1,cx=0,cy=0;
+function resize(){
+  const dpr=window.devicePixelRatio||1;W=cv.clientWidth;H=Math.round(Math.min(Math.max(W*0.78,340),640));
+  cv.style.height=H+'px';cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);draw();
+}
+const ro=new ResizeObserver(resize);ro.observe(cv);
+
+function P(p){ // p=[x1,x2,x3] -> screen
+  const X=p[1],Y=p[2],Z=p[0],ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
+  const X1=X*ca+Z*sa,Z1=-X*sa+Z*ca,Y2=Y*ce-Z1*se,Z2=Y*se+Z1*ce;
+  return {x:cx+X1*k,y:cy-Y2*k,d:Z2};
+}
+function line(a,b,col,w=1,dash){const A=P(a),B=P(b);ctx.beginPath();ctx.setLineDash(dash||[]);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();ctx.setLineDash([])}
+function poly(pts,fill,stroke,w=1.2){ctx.beginPath();pts.forEach((p,i)=>{const s=P(p);i?ctx.lineTo(s.x,s.y):ctx.moveTo(s.x,s.y)});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke()}}
+function text(p,t,col,dx=6,dy=-6,bold){const s=P(p);ctx.fillStyle=col;ctx.font=`${bold?'700 ':''}14px "Source Sans 3",sans-serif`;ctx.fillText(t,s.x+dx,s.y+dy)}
+function dot(p,col,r=4){const s=P(p);ctx.beginPath();ctx.arc(s.x,s.y,r,0,7);ctx.fillStyle=col;ctx.fill()}
+function arrow(a,b,col,lab){line(a,b,col,1.6);const A=P(a),B=P(b),ang=Math.atan2(B.y-A.y,B.x-A.x);ctx.beginPath();ctx.fillStyle=col;ctx.moveTo(B.x,B.y);ctx.lineTo(B.x-10*Math.cos(ang-0.38),B.y-10*Math.sin(ang-0.38));ctx.lineTo(B.x-10*Math.cos(ang+0.38),B.y-10*Math.sin(ang+0.38));ctx.fill();ctx.font='italic 600 15px "Source Sans 3",sans-serif';ctx.fillText(lab,B.x+6,B.y-4)}
+function hull(pts){
+  const p=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];for(const q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
+  for(const q of p.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}
+  return lo.slice(0,-1).concat(up.slice(0,-1));
+}
+
+function draw(){
+  if(!W)return;
+  const css=getComputedStyle(document.documentElement),dk=document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches),c=n=>{const x=css.getPropertyValue(n).trim(),m=x.match(/^light-dark\(\s*([^,]+),\s*([^)]+)\)$/);return m?(dk?m[2]:m[1]).trim():x};
+  const ink=c('--ink'),mute=c('--mute'),grid=c('--line'),sh=c('--sh');
+  k=Math.min(W,H*1.35)/21*zoom;cx=W*0.5;cy=H*0.6;
+  ctx.clearRect(0,0,W,H);
+  const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+  const sky=ctx.createLinearGradient(0,0,0,H);
+  if(dark){sky.addColorStop(0,'#101a2e');sky.addColorStop(1,'#1d2233')}else{sky.addColorStop(0,'#cfe6fb');sky.addColorStop(0.6,'#eef6fd');sky.addColorStop(1,'#fff8ea')}
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  const v=[val('v1'),val('v2'),val('v3')],S=[val('s1'),val('s2'),Math.max(0.1,val('s3'))],a=Math.max(0.1,val('a'));
+  const base=[[a,-a,0],[a,a,0],[-a,a,0],[-a,-a,0]];const names=['A','B','C','D'];
+  const ok=v[2]<0, t=ok?-S[2]/v[2]:NaN, Sp=ok?[S[0]+t*v[0],S[1]+t*v[1],0]:null;
+
+  // Gitter
+  const G=8;poly([[-G,-G,0],[-G,G,0],[G,G,0],[G,-G,0]],dark?'#232838':'#fffdf6',null);
+  for(let i=-G;i<=G;i++){line([i,-G,0],[i,G,0],grid,1);line([-G,i,0],[G,i,0],grid,1)}
+  // Achsen
+  arrow([-3,0,0],[6,0,0],ink,'x₁');arrow([0,-G,0],[0,G,0],ink,'x₂');arrow([0,0,0],[0,0,6.5],ink,'x₃');
+  ctx.font='12px "Source Sans 3",sans-serif';ctx.fillStyle=mute;
+  for(let i=1;i<=5;i++){const s=P([i,0,0]);ctx.fillText(i,s.x-12,s.y+12)}
+  for(let i=-7;i<=7;i++)if(i){const s=P([0,i,0]);ctx.fillText(i,s.x-4,s.y+15)}
+  for(let i=1;i<=6;i++){const s=P([0,0,i]);ctx.fillText(i,s.x-14,s.y+4)}
+
+  // Schatten
+  if(ok&&sol&&prog>=2){
+    const hp=hull([...base.map(b=>[b[0],b[1]]),[Sp[0],Sp[1]]]).map(q=>[q[0],q[1],0]);
+    ctx.save();ctx.shadowColor='rgba(40,44,60,.35)';ctx.shadowBlur=10;ctx.globalAlpha=0.5;poly(hp,dark?'#05070c':'#4a4f5e',null);ctx.restore();ctx.globalAlpha=1;poly(hp,null,sh,1.2);
+  }
+  // Pyramide: Flächen nach Tiefe sortiert
+  const faces=[{p:base,d:0}].concat(base.map((b,i)=>({p:[b,base[(i+1)%4],S]})));
+  faces.forEach(f=>f.d=f.p.reduce((s,q)=>s+P(q).d,0)/f.p.length);
+  faces.sort((x,y)=>x.d-y.d);
+  const py=c('--py'),pyd=c('--pyd');
+  const vl=Math.hypot(...v)||1;
+  for(const f of faces){
+    const [p0,p1,p2]=f.p,u=[p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]],w=[p2[0]-p0[0],p2[1]-p0[1],p2[2]-p0[2]];
+    let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const nl=Math.hypot(...n)||1;n=n.map(x=>x/nl);
+    if(f.p===base)n=[0,0,-1];else{const m=f.p.reduce((s,q)=>[s[0]+q[0]/3,s[1]+q[1]/3,s[2]+q[2]/3],[0,0,0]);if(n[0]*(m[0]-S[0]*0.25)+n[1]*(m[1]-S[1]*0.25)<0)n=n.map(x=>-x)}
+    const lit=Math.max(0,-(n[0]*v[0]+n[1]*v[1]+n[2]*v[2])/vl),L=ok?0.42+0.58*lit:0.5;
+    const col=`rgb(${Math.round(242*L+30)},${Math.round(157*L+18)},${Math.round(22*L+6)})`;
+    ctx.globalAlpha=0.82;poly(f.p,col,null);ctx.globalAlpha=1;poly(f.p,null,pyd,1.5)}
+
+  // Lichtstrahl
+  // Sonne (fest am Himmel) und Vektor v
+  const L0=Math.hypot(...v),kk=Math.max(1.4,3.2/L0*1.6),sun=[S[0]-kk*v[0],S[1]-kk*v[1],S[2]-kk*v[2]];
+  {const sp=P(sun);const g=ctx.createRadialGradient(sp.x,sp.y,2,sp.x,sp.y,30);g.addColorStop(0,c('--sun'));g.addColorStop(1,'rgba(247,198,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(sp.x,sp.y,30,0,7);ctx.fill();dot(sun,c('--sun'),10)}
+  const lerp=(p,q,u)=>p.map((x,i)=>x+(q[i]-x)*u),ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
+  // Strahl wächst (Phase 2)
+  if(ok&&sol&&prog>1&&$('showRay').checked){
+    const u=ease(prog-1),end=lerp(S,Sp,u);
+    line(lerp(S,sun,u),S,c('--ray'),2.2);line(S,end,c('--ray'),2.2);
+    if(prog>=2){const ext=[Sp[0]+0.25*v[0],Sp[1]+0.25*v[1],0.25*v[2]];line(Sp,ext,c('--ray'),2.2,[5,4])}
+  }
+  // v: erst frei im Raum, bei der Lösungsidee an die Spitze verschoben (Phase 1)
+  {const start=sol?lerp(V0,S,ease(prog)):V0,end=start.map((x,i)=>x+v[i]);
+   if(sol&&prog>0&&prog<1){line(V0,V0.map((x,i)=>x+v[i]),c('--accb'),1.2,[4,4])}
+   line(start,end,c('--accb'),3);arrow(start,end,c('--accb'),'v')}
+  // Strahlen durch alle Eckpunkte
+  if(ok&&sol&&prog>=2&&allR){
+    for(const q of [...base,S]){const tq=-q[2]/v[2],g=[q[0]+tq*v[0],q[1]+tq*v[1],0],st=[g[0]-(tq+1.4)*v[0],g[1]-(tq+1.4)*v[1],-(tq+1.4)*v[2]];
+      if(q!==S||!$('showRay').checked)line(st,g,c('--ray'),1.6,[7,4]);dot(g,ink,3.5)}
+  }
+  // Punkte
+  dot(S,pyd,4.5);
+  if(ok&&sol&&prog>=2){dot(Sp,ink,5)}
+  if($('showLabels').checked){
+    base.forEach((b,i)=>{dot(b,pyd,3.5);text(b,names[i],ink,6,14)});
+    text(S,'S',ink,8,-6,true);
+    if(ok&&sol&&prog>=2)text(Sp,"S′",ink,8,-8,true);
+  }
+  // Badge & Rechnung
+  $('badge').hidden=!(sol&&prog>=2);$('calc').hidden=!sol;$('rayLab').hidden=!sol;$('allBox').hidden=!sol;for(const id of ['all','all2']){$(id).classList.toggle('on',allR);$(id).textContent=allR?'Strahlen durch alle Punkte ausblenden':'Strahlen durch alle Punkte anzeigen'}$('sol').textContent=sol?'Lösungsidee ausblenden':'Lösungsidee anzeigen';$('sol').classList.toggle('on',sol);
+  $('badge').innerHTML=ok?`Schattenpunkt <b>${pt("S′",Sp)}</b>`:'Sonne unter dem Horizont';
+  renderSteps(S,v,t,Sp,ok,base);
+}
+
+function renderSteps(S,v,t,Sp,ok){
+  $('warn').innerHTML=ok?'':'<div class="warn">Die Sonnenstrahlen müssen nach unten zeigen, also v₃ &lt; 0. Sonst trifft der Strahl den Boden nie und es gibt keinen Schatten.</div>';
+  if(!ok){$('steps').innerHTML='';return}
+  const rows=[0,1,2].map(i=>`${fmt(S[i])} + ${fmt(t)}·${par(v[i])}`);
+  $('steps').innerHTML=`
+  <div class="step"><h3><span class="n">1</span>Lichtstrahl durch S</h3><p>Stützvektor: <span class="ar">OS</span> mit der Spitze ${pt('S',S)}<br>Richtungsvektor: <span class="ar">v</span> = gegebener Richtungsvektor der Sonne</p>
+    <div class="math" style="margin-bottom:22px">g: <span class="ar">x</span> = <span class="cap">${vec(S)}<small>Spitze S</small></span> + t · <span class="cap">${vec(v)}<small><span class="ar">v</span><sub>Sonne</sub></small></span></div></div>
+  <div class="step"><h3><span class="n">2</span>Schattenpunkt liegt auf dem Boden</h3><p>Auf dem Boden ist die dritte Koordinate x<sub>3</sub> = 0. Also muss in der Geradengleichung unten 0 herauskommen:</p>
+    <div class="math">${vec(['x<sub>1</sub>','x<sub>2</sub>','0'],2)} = ${vec(S,2)} + t · ${vec(v,2)}</div>
+    <p style="margin-top:12px">Nur die markierte Zeile betrachten:</p>
+    <div class="math"><span class="hr">${fmt(S[2])} + t · ${par(v[2])} = 0</span> &nbsp;⇒&nbsp; <span class="hl">t = ${fmt(t)}</span></div></div>
+  <div class="step"><h3><span class="n">3</span>t einsetzen</h3><p>Den Parameter in die Geradengleichung einsetzen:</p>
+    <div class="math"><span class="ar">OS′</span> = ${vec(rows)} = ${vec(Sp)}</div>
+    <p style="margin-top:12px;color:var(--ink);font-size:17px">Schattenpunkt: <span class="hl">${pt("S′",Sp)}</span></p></div>`;
+}
+
+// ---------- Interaktion ----------
+const ptrs=new Map();let pinch0=0,zoom0=1;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){const [p,q]=[...ptrs.values()];pinch0=Math.hypot(p.x-q.x,p.y-q.y);zoom0=zoom}});
+cv.addEventListener('pointermove',e=>{
+  const o=ptrs.get(e.pointerId);if(!o)return;
+  if(ptrs.size===1){az+=(e.clientX-o.x)*0.008;el=Math.min(1.5,Math.max(-0.05,el+(e.clientY-o.y)*0.008))}
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2){const [p,q]=[...ptrs.values()];zoom=Math.min(3,Math.max(0.4,zoom0*Math.hypot(p.x-q.x,p.y-q.y)/pinch0))}
+  draw();
+});
+const up=e=>ptrs.delete(e.pointerId);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(3,Math.max(0.4,zoom*Math.exp(-e.deltaY*0.0012)));draw()},{passive:false});
+$('view').addEventListener('click',()=>{az=-32*Math.PI/180;el=18*Math.PI/180;zoom=1;draw()});
+$('showRay').addEventListener('change',draw);$('all').addEventListener('click',()=>{allR=!allR;draw()});$('all2').addEventListener('click',()=>{allR=!allR;draw();if(allR)cv.scrollIntoView({behavior:'smooth',block:'center'})});let unlocked=false;
+$('pwBox').addEventListener('submit',e=>{e.preventDefault();
+  if($('pw').value.trim().toLowerCase()==='sonne'){unlocked=true;$('pw').value='';$('pwMsg').textContent='';$('pwBox').hidden=true;reveal()}
+  else{$('pwMsg').textContent='Falsches Passwort.';$('pw').select()}});
+$('sol').addEventListener('click',()=>{
+  if(!sol&&!unlocked){$('pwBox').hidden=!$('pwBox').hidden;if(!$('pwBox').hidden)$('pw').focus();return}
+  reveal()});
+function reveal(){sol=!sol;cancelAnimationFrame(praf);
+  if(!sol||matchMedia('(prefers-reduced-motion: reduce)').matches){prog=sol?2:0;draw();return}
+  prog=0;let t0=0;const run=ts=>{t0=t0||ts;prog=Math.min(2,(ts-t0)/1100);draw();if(prog<2)praf=requestAnimationFrame(run)};praf=requestAnimationFrame(run)}$('showLabels').addEventListener('change',draw);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+document.fonts?.ready.then(draw);
+resize();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

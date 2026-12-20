@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geometrische Objekte im Raum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--band:light-dark(#0b5d63,#0b4a4f);--card:light-dark(#f2f7f7,#162225);--line:light-dark(#d6e2e3,#24363a);--acc:light-dark(#e0a100,#f2b632)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif}
+header{background:var(--band);color:#fff;padding:56px 20px 64px}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font:700 clamp(32px,6vw,52px)/1.05 "Space Grotesk",sans-serif;margin:0 0 14px}
+header p{margin:0;max-width:60ch;opacity:.9}
+header svg{display:block;width:min(320px,80%);margin:0 0 28px}
+main{padding:40px 20px 60px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+a.card{display:flex;flex-direction:column;gap:8px;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:var(--acc);outline:none}
+.nr{font:700 40px/1 "Space Grotesk",sans-serif;color:var(--acc)}
+.card h2{font:700 22px/1.2 "Space Grotesk",sans-serif;margin:0}
+.card p{margin:0;font-size:15px;opacity:.8}
+.go{margin-top:auto;padding-top:10px;font-weight:600;font-size:15px}
+footer{padding:0 20px 40px;font-size:14px;opacity:.6}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <svg viewBox="0 0 320 150" aria-hidden="true">
+      <polygon points="40,120 230,120 270,95 80,95" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+      <polygon points="150,112 205,140 300,140 245,112" fill="#000" fill-opacity=".3"/>
+      <polygon points="110,112 160,104 135,30" fill="#fff" fill-opacity=".85"/>
+      <polygon points="160,104 190,112 135,30" fill="#fff" fill-opacity=".55"/>
+      <line x1="20" y1="8" x2="300" y2="140" stroke="#f2b632" stroke-width="2" stroke-dasharray="6 5"/>
+      <circle cx="20" cy="8" r="7" fill="#f2b632"/>
+    </svg>
+    <h1>Geometrische Objekte im Raum</h1>
+    <p>Schatten, Lichtstrahlen und Spiegelungen in der analytischen Geometrie. Wähle ein Thema.</p>
+  </div>
+</header>
+<main>
+  <div class="wrap grid">
+    <a class="card" href="Schattenwurf_Pyramide.html">
+      <span class="nr">1</span>
+      <h2>Schatten einer Pyramide</h2>
+      <p>Schattenwurf einer Pyramide auf eine Ebene berechnen und darstellen.</p>
+      <span class="go">Öffnen →</span>
+    </a>
+    <a class="card" href="schatten.html">
+      <span class="nr">2</span>
+      <h2>Schatten und Lichtstrahlen</h2>
+      <p>Schatten eines Dreiecks: Lichtstrahlen als Geraden und ihre Schnittpunkte mit der Ebene.</p>
+      <span class="go">Öffnen →</span>
+    </a>
+    <a class="card" href="spiegelung.html">
+      <span class="nr">3</span>
+      <h2>Spiegelung</h2>
+      <p>Spiegelung eines Dreiecks an der x₁x₃-Ebene.</p>
+      <span class="go">Öffnen →</span>
+    </a>
+  </div>
+</main>
+<footer><div class="wrap">Geometrie im Raum</div></footer>
+</body>
+</html>

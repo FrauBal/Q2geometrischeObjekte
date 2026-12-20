@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schatten eines Dreiecks</title>
+<meta name="claude:search" content="Interaktive 3D-Abbildung zur analytischen Geometrie: Ein Dreieck ABC wird von einer punktförmigen Lichtquelle L beleuchtet und wirft einen Schatten auf die x1x2-Ebene. Schatten und Lichtstrahl-Geraden lassen sich einschalten, die Szene lässt sich drehen. Mathe-Aufgabe zu Geraden und Spurpunkten.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+<style>
+  :root{--bg:#f7f6f2;--card:#fff;--ink:#1d1d1f;--mut:#6b6b70;--line:#e2e0da;--orig:#2563eb;--acc:#dc2626;--body:#7c3aed;}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  header{padding:18px 22px 6px}
+  h1{font-size:1.25rem;margin:0 0 4px}
+  .task{margin:6px 22px 4px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--orig);border-radius:14px;padding:14px 18px}
+  .task .tl{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--orig);margin-bottom:6px}
+  .task h2{font-size:1rem;margin:0 0 8px;line-height:1.4}
+  .task p{margin:0 0 6px;line-height:1.6;font-size:.95rem}
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:12px 22px 22px}
+  @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+  #view{width:100%;height:min(68vh,540px);min-height:420px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative;touch-action:none;cursor:grab}
+  #view canvas{display:block}
+  .hint{position:absolute;left:12px;bottom:10px;font-size:.78rem;color:var(--mut);background:rgba(255,255,255,.85);padding:4px 8px;border-radius:6px;z-index:2}
+  .panel{display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .card h2{font-size:.95rem;margin:0 0 10px}
+  .big{width:100%;padding:12px;border:none;border-radius:10px;font:600 1rem system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;background:var(--acc);color:#fff;margin-bottom:8px;transition:background .2s}
+  .big.off{background:#e5e7eb;color:var(--ink)}
+  button.sm{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:.82rem;cursor:pointer;font-family:inherit}
+  button:focus-visible{outline:3px solid var(--body);outline-offset:2px}
+  .calc{font-size:.88rem;line-height:1.55;overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  td{padding:3px 4px}
+  .o{color:var(--orig);font-weight:600}.i{color:var(--acc);font-weight:600}
+  .katex-display{margin:.5em 0}
+  .lab{position:absolute;font:600 14px system-ui,-apple-system,"Segoe UI",sans-serif;pointer-events:none;transform:translate(-50%,-130%);white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff}
+</style>
+</head>
+<body>
+<header>
+  <h1>Schatten des Dreiecks auf der x₁x₂-Ebene</h1>
+</header>
+<div class="task">
+  <div class="tl">Aufgabenstellung</div>
+  <h2>Beispiel: Die Lage des Schattens eines Objektes bestimmen</h2>
+  <p>Ein Dreieck aus Metall wird in einem Raum so positioniert, dass es die Eckpunkte A(4|2|3), B(4|4|3) und C(5|3|4) hat. Von einer annähernd punktförmigen Lichtquelle in der Position L(8|5|6) wird das Dreieck angestrahlt und produziert einen Schatten auf dem Boden in der x₁x₂-Ebene.</p>
+  <p>Bestimmen Sie die Eckpunkte des Schattens.</p>
+</div>
+<div class="wrap">
+  <div id="view"><div class="hint">Ziehen zum Drehen · Mausrad / Pinch zum Zoomen</div></div>
+  <div class="panel">
+    <div class="card">
+      <button class="big off" id="bShadow">Schatten einschalten</button>
+      <button class="big off" id="bRays">Geraden anzeigen</button>
+      <button class="sm" id="bReset">Standardansicht</button>
+    </div>
+    <div class="card">
+      <h2>Geraden durch L und die Eckpunkte</h2>
+      <div class="calc" style="background:#f5f3ff;border-left:3px solid #c4b5fd;border-radius:10px;padding:8px 12px;margin-bottom:8px">
+        <p style="margin:0 0 4px"><b>Hinweis am Beispiel \(g_A\):</b></p>
+        <p style="margin:0">Stützvektor ist der Ortsvektor von L:</p>
+        $$\overrightarrow{OL}=\begin{pmatrix}8\\5\\6\end{pmatrix}$$
+        <p style="margin:0">Richtungsvektor ist der Vektor von L nach A:</p>
+        $$\overrightarrow{LA}=\begin{pmatrix}4-8\\2-5\\3-6\end{pmatrix}=\begin{pmatrix}-4\\-3\\-3\end{pmatrix}$$
+        $$g_A:\ \vec x=\overrightarrow{OL}+t\cdot\overrightarrow{LA}$$
+      </div>
+      <div class="calc">
+        $$g_A:\ \vec x=\begin{pmatrix}8\\5\\\colorbox{#fee2e2}{$\color{#dc2626}{6}$}\end{pmatrix}+t\begin{pmatrix}-4\\-3\\\colorbox{#fee2e2}{$\color{#dc2626}{-3}$}\end{pmatrix}$$
+        $$g_B:\ \vec x=\begin{pmatrix}8\\5\\\colorbox{#fee2e2}{$\color{#dc2626}{6}$}\end{pmatrix}+t\begin{pmatrix}-4\\-1\\\colorbox{#fee2e2}{$\color{#dc2626}{-3}$}\end{pmatrix}$$
+        $$g_C:\ \vec x=\begin{pmatrix}8\\5\\\colorbox{#fee2e2}{$\color{#dc2626}{6}$}\end{pmatrix}+t\begin{pmatrix}-3\\-2\\\colorbox{#fee2e2}{$\color{#dc2626}{-2}$}\end{pmatrix}$$
+        <p>Am Boden muss die <b style="color:#dc2626">dritte Komponente</b> \(x_3=0\) sein:</p>
+        <p>\(g_A, g_B:\ \color{#dc2626}{6+t\cdot(-3)=0}\ \Rightarrow\ t=2\)<br>\(g_C:\ \color{#dc2626}{6+t\cdot(-2)=0}\ \Rightarrow\ t=3\)</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Schattenpunkte</h2>
+      <div class="calc">
+        <p>t in die jeweilige Gerade einsetzen:</p>
+        <p><b>\(g_A\) mit \(t=2\):</b></p>
+        $$\vec x=\begin{pmatrix}8\\5\\6\end{pmatrix}+2\cdot\begin{pmatrix}-4\\-3\\-3\end{pmatrix}=\begin{pmatrix}0\\-1\\0\end{pmatrix}\ \Rightarrow\ \color{#dc2626}{A'(0|-1|0)}$$
+        <p><b>\(g_B\) mit \(t=2\):</b></p>
+        $$\vec x=\begin{pmatrix}8\\5\\6\end{pmatrix}+2\cdot\begin{pmatrix}-4\\-1\\-3\end{pmatrix}=\begin{pmatrix}0\\3\\0\end{pmatrix}\ \Rightarrow\ \color{#dc2626}{B'(0|3|0)}$$
+        <p><b>\(g_C\) mit \(t=3\):</b></p>
+        $$\vec x=\begin{pmatrix}8\\5\\6\end{pmatrix}+3\cdot\begin{pmatrix}-3\\-2\\-2\end{pmatrix}=\begin{pmatrix}-1\\-1\\0\end{pmatrix}\ \Rightarrow\ \color{#dc2626}{C'(-1|-1|0)}$$
+      </div>
+      <table style="margin-top:8px">
+        <tr><td class="o">A(4|2|3)</td><td>→</td><td class="i">A′(0|−1|0)</td></tr>
+        <tr><td class="o">B(4|4|3)</td><td>→</td><td class="i">B′(0|3|0)</td></tr>
+        <tr><td class="o">C(5|3|4)</td><td>→</td><td class="i">C′(−1|−1|0)</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const view=document.getElementById('view');
+const dark=()=>false;
+// Mathe (x1,x2,x3) -> three (x2, x3, x1)
+const V=(a,b,c)=>new THREE.Vector3(b,c,a);
+const P={L:[8,5,6],A:[4,2,3],B:[4,4,3],C:[5,3,4]};
+const S={A:[0,-1,0],B:[0,3,0],C:[-1,-1,0]};
+const T={A:2,B:2,C:3};
+
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(40,1,0.1,200);
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true});
+r.setPixelRatio(Math.min(devicePixelRatio,2));
+view.appendChild(r.domElement);
+const ctr=new THREE.OrbitControls(cam,r.domElement);
+const home=()=>{cam.position.set(-9,13,22);ctr.target.set(2.5,1.5,2.5);ctr.update()};
+home();
+
+const ink=()=>dark()?0xdff1f7:0x06222e;
+const mat=c=>new THREE.LineBasicMaterial({color:c});
+const line=(pts,c,dashed)=>{const g=new THREE.BufferGeometry().setFromPoints(pts);
+  const m=dashed?new THREE.LineDashedMaterial({color:c,dashSize:.3,gapSize:.2}):mat(c);
+  const l=new THREE.Line(g,m);if(dashed)l.computeLineDistances();scene.add(l);return l};
+
+// Gitter x1x2-Ebene
+const grid=new THREE.Group();scene.add(grid);
+const gpts=[];for(let i=-3;i<=9;i++){gpts.push(V(i,-3,0),V(i,8,0));}
+for(let j=-3;j<=8;j++){gpts.push(V(-3,j,0),V(9,j,0));}
+const gridM=new THREE.LineBasicMaterial({transparent:true,opacity:.18,color:ink()});
+grid.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gpts),gridM));
+
+// Achsen
+const axM=[];
+const axis=(to,name)=>{const l=line([V(0,0,0),to],ink());axM.push(l.material);
+  const dir=to.clone().normalize();const a=new THREE.ArrowHelper(dir,to,0.01,ink(),.5,.25);scene.add(a);axM.push(a.cone.material);
+  label(name,to,'ink')};
+const labels=[];
+function label(t,pos,col){const d=document.createElement('div');d.className='lab';d.innerHTML=t;view.appendChild(d);labels.push({d,pos,col});return d}
+
+axis(V(10,0,0),'x₁');axis(V(0,9,0),'x₂');axis(V(0,0,7.5),'x₃');
+
+// Dreieck
+const tri=(pts,color,op)=>{const g=new THREE.BufferGeometry().setFromPoints(pts);g.setIndex([0,1,2]);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color,transparent:true,opacity:op,side:THREE.DoubleSide}));scene.add(m);
+  const e=line([...pts,pts[0]],color);return {m,e}};
+const ABC=['A','B','C'].map(k=>V(...P[k]));
+tri(ABC,0x2563eb,.35);
+['A','B','C'].forEach(k=>label(k,V(...P[k]),'#2563eb'));
+
+// Lichtquelle
+const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,24,16),new THREE.MeshBasicMaterial({color:0xffb000}));
+lamp.position.copy(V(...P.L));scene.add(lamp);
+label('L',V(...P.L),'#e09a00');
+
+// Schatten
+const sh=tri(['A','B','C'].map(k=>V(...S[k])),0x333333,.6);
+const shLab=['A','B','C'].map(k=>label(k+'′',V(...S[k]),'#dc2626'));
+const setShadow=on=>{sh.m.visible=sh.e.visible=on;shLab.forEach(d=>d.style.display=on?'':'none')};
+
+// Geraden (Lichtstrahlen) inkl. Verlängerung
+const rays=['A','B','C'].map(k=>{const L=V(...P.L),s=V(...S[k]);
+  const dir=s.clone().sub(L);
+  const full=line([L.clone().sub(dir.clone().multiplyScalar(.15)),L.clone().add(dir.clone().multiplyScalar(1.12))],0x7c3aed,true);
+  return full});
+const setRays=on=>rays.forEach(l=>l.visible=on);
+
+let shOn=false,rayOn=false;
+setShadow(false);setRays(false);
+const bS=document.getElementById('bShadow'),bR=document.getElementById('bRays');
+bS.onclick=()=>{shOn=!shOn;setShadow(shOn);bS.classList.toggle('off',!shOn);bS.textContent=shOn?'Schatten ausschalten':'Schatten einschalten'};
+bR.onclick=()=>{rayOn=!rayOn;setRays(rayOn);bR.classList.toggle('off',!rayOn);bR.textContent=rayOn?'Geraden ausblenden':'Geraden anzeigen'};
+document.getElementById('bReset').onclick=home;
+
+const size=()=>{const w=view.clientWidth,h=view.clientHeight;r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()};
+const ro=new ResizeObserver(size);ro.observe(view);size();
+
+const v=new THREE.Vector3();
+(function loop(){requestAnimationFrame(loop);ctr.update();
+  const c=ink();gridM.color.setHex(c);axM.forEach(m=>m.color.setHex(c));
+  r.render(scene,cam);
+  const w=view.clientWidth,h=view.clientHeight;
+  labels.forEach(o=>{v.copy(o.pos).project(cam);o.d.style.left=(v.x+1)/2*w+'px';o.d.style.top=(1-v.y)/2*h+'px';
+    o.d.style.color=o.col==='ink'?'#333':o.col});
+})();
+}
+</script>
+</body>
+</html>
